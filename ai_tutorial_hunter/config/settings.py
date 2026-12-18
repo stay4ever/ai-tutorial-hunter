@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     quality_threshold: float = 60.0
     log_level: str = "INFO"
 
+    # Relevance filtering (applied before anything is stored)
+    relevance_enabled: bool = True
+    relevance_min_score: float = 1.0  # distinct AI terms required
+    relevance_extra_terms: str = ""  # comma-separated extra keywords
+    exclude_awesome_lists: bool = True
+
     # Scoring weights
     weight_relevance: float = Field(default=0.25)
     weight_freshness: float = Field(default=0.20)

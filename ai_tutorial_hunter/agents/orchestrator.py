@@ -9,6 +9,7 @@ from ai_tutorial_hunter.agents.trend_detector import TrendDetector
 from ai_tutorial_hunter.agents.content_crawler import ContentCrawler
 from ai_tutorial_hunter.agents.quality_scorer import QualityScorer
 from ai_tutorial_hunter.agents.gap_analyzer import GapAnalyzer, GapResult
+from ai_tutorial_hunter.agents.relevance import filter_trends, filter_tutorials
 from ai_tutorial_hunter.models.trend import Trend
 from ai_tutorial_hunter.models.tutorial import Tutorial
 from ai_tutorial_hunter.models.monetization import AccessTier
@@ -48,7 +49,8 @@ class Orchestrator:
         # Step 1: Detect trends
         logger.info("Step 1/5: Detecting trends...")
         trends = await self.trend_detector.detect(limit=max_trends)
-        logger.info("Found %d trends", len(trends))
+        trends = filter_trends(trends)
+        logger.info("Found %d AI-relevant trends", len(trends))
 
         if not trends:
             logger.warning("No trends detected. Pipeline ending early.")
@@ -57,7 +59,8 @@ class Orchestrator:
         # Step 2: Crawl tutorials
         logger.info("Step 2/5: Crawling tutorials...")
         tutorials = await self.content_crawler.crawl(trends, max_per_trend=10)
-        logger.info("Discovered %d tutorials", len(tutorials))
+        tutorials = filter_tutorials(tutorials)
+        logger.info("Discovered %d relevant tutorials", len(tutorials))
 
         # Step 3: Score and rank
         logger.info("Step 3/5: Scoring tutorials...")

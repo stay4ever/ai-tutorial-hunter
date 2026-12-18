@@ -19,6 +19,7 @@ class BaseSource(ABC):
     def __init__(self) -> None:
         self._client = httpx.AsyncClient(
             timeout=30.0,
+            follow_redirects=True,
             headers={"User-Agent": "AI-Tutorial-Hunter/0.1"},
         )
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 
 from ai_tutorial_hunter.config.settings import get_settings
@@ -10,9 +11,17 @@ from ai_tutorial_hunter.models.tutorial import Tutorial
 from ai_tutorial_hunter.sources.base import BaseSource
 
 
+logger = logging.getLogger(__name__)
+
+
 class GitHubSource(BaseSource):
     name = "github"
     base_url = "https://api.github.com"
+
+    @staticmethod
+    def _warn(status: int, token: str) -> None:
+        hint = "" if token else " (no GITHUB_TOKEN set — unauthenticated search is heavily rate limited)"
+        logger.warning("GitHub search returned HTTP %s%s", status, hint)
 
     async def fetch_trending(self, limit: int = 20) -> list[Trend]:
         """Find trending AI/ML repos created or updated recently."""
@@ -43,6 +52,7 @@ class GitHubSource(BaseSource):
                 headers=headers,
             )
             if resp.status_code != 200:
+                self._warn(resp.status_code, token)
                 continue
 
             data = resp.json()
@@ -79,6 +89,7 @@ class GitHubSource(BaseSource):
             headers=headers,
         )
         if resp.status_code != 200:
+            self._warn(resp.status_code, token)
             return []
 
         data = resp.json()

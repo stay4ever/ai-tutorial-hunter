@@ -13,7 +13,7 @@ from ai_tutorial_hunter.sources.base import BaseSource
 
 class ArXivSource(BaseSource):
     name = "arxiv"
-    base_url = "http://export.arxiv.org/api/query"
+    base_url = "https://export.arxiv.org/api/query"
 
     async def fetch_trending(self, limit: int = 20) -> list[Trend]:
         """Fetch recent popular AI papers from ArXiv."""
