@@ -65,7 +65,7 @@ class GitHubSource(BaseSource):
                         volume=item.get("stargazers_count", 0),
                         sources=["github"],
                         category="frameworks",
-                        related_topics=[t.get("name", "") for t in item.get("topics", [])[:5]],
+                        related_topics=item.get("topics", [])[:5],
                     )
                 )
         return trends[:limit]
